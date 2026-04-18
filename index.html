@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>For Toto ❤️</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700&family=Poppins:wght@300;600&display=swap" rel="stylesheet">
+
+<style>
+body {
+    margin:0;
+    background:black;
+    overflow:hidden;
+    text-align:center;
+    color:white;
+    font-family:'Amiri', serif;
+}
+
+canvas {
+    position:absolute;
+    top:0;
+    left:0;
+}
+
+#startScreen{
+    position:fixed;
+    width:100%;
+    height:100%;
+    background:black;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    z-index:9999;
+    font-family:'Poppins', sans-serif;
+}
+
+#startScreen input{
+    padding:10px;
+    border-radius:10px;
+    border:none;
+    text-align:center;
+    font-size:18px;
+    margin-top:10px;
+}
+
+#startScreen button{
+    margin-top:15px;
+    padding:10px 25px;
+    border:none;
+    border-radius:20px;
+    background:#ff1a1a;
+    color:white;
+    cursor:pointer;
+}
+
+#error{
+    margin-top:10px;
+    color:#ff4d4d;
+}
+
+#by {
+    position:absolute;
+    bottom:25%;
+    width:100%;
+    opacity:0;
+    font-size:34px;
+    color:#ff4d4d;
+    transition:1s;
+}
+
+#content {
+    position:absolute;
+    bottom:8%;
+    width:100%;
+    opacity:0;
+    transition:1s;
+    font-family:'Poppins', sans-serif;
+}
+
+.buttons {
+    display:flex;
+    justify-content:center;
+    gap:20px;
+    margin-top:10px;
+}
+
+button {
+    padding:10px 25px;
+    font-size:18px;
+    border:none;
+    border-radius:25px;
+    cursor:pointer;
+}
+
+.yes { background:#ff1a1a; color:white; }
+.no { background:#555; color:white; position:relative; }
+</style>
+</head>
+
+<body>
+
+<div id="startScreen">
+    <h2>اكتب اسمج 💖</h2>
+    <input id="nameInput" type="text" placeholder="اسمج هنا">
+    <button onclick="checkName()">دخول ❤️</button>
+    <p id="error"></p>
+</div>
+
+<canvas id="canvas"></canvas>
+
+<div id="by">By : Dodo ❤️</div>
+
+<div id="content">
+    <h2>هذا الموقع مخصص لتوتو ❤️</h2>
+    <p>تحبين دودو؟ 😏</p>
+
+    <div class="buttons">
+        <button class="yes" onclick="yes1()">Yes</button>
+        <button class="no" id="noBtn">No</button>
+    </div>
+</div>
+
+<script>
+
+/* FIX NO (معدل فقط المسافة) */
+document.addEventListener("click", function(e){
+    if(e.target && e.target.classList.contains("no")){
+        e.target.style.transform =
+        `translate(${Math.random()*250-125}px,${Math.random()*120-60}px)`;
+    }
+});
+
+/* canvas */
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+function resize(){
+    canvas.width = innerWidth;
+    canvas.height = innerHeight;
+}
+resize();
+window.onresize = resize;
+
+let allowed = false;
+
+function checkName(){
+    let name = document.getElementById("nameInput").value.toLowerCase();
+
+    if(name === "toto" || name === "توتو"){
+        document.getElementById("startScreen").style.display = "none";
+        allowed = true;
+        loop();
+    } else {
+        document.getElementById("error").innerText = "هذا الموقع مو إلك 💔";
+    }
+}
+
+/* القلب */
+function heart(t){
+    let x = 16 * Math.pow(Math.sin(t),3);
+    let y = -(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t));
+    return {x,y};
+}
+
+let t = 0;
+let zoom = 0.05;
+let done = false;
+
+let rain = [];
+let particles = [];
+let nameParticles = [];
+
+/* انفجار */
+function createBurst(){
+    for(let i=0;i<60;i++){
+        particles.push({
+            x: canvas.width/2,
+            y: canvas.height/2,
+            vx: (Math.random()-0.5)*2,
+            vy: (Math.random()-0.5)*2,
+            size: Math.random()*0.8 + 0.5,
+            rot: Math.random()*360
+        });
+    }
+}
+
+/* ⭐ إصلاح كتابة الاسم */
+function createName(){
+    let pattern = [
+        [0,0],[1,0],[2,0],[1,1],[1,2],[1,3],
+        [4,0],[5,0],[6,0],[4,1],[6,1],[4,2],[6,2],[4,3],[5,3],[6,3],
+        [8,0],[9,0],[10,0],[9,1],[9,2],[9,3],
+        [12,0],[13,0],[14,0],[12,1],[14,1],[12,2],[14,2],[12,3],[13,3],[14,3]
+    ];
+
+    pattern.forEach(p=>{
+        for(let i=0;i<4;i++){
+            nameParticles.push({
+                tx: canvas.width/2 + p[0]*18 - 120,
+                ty: canvas.height/2 - 120 + p[1]*18,
+                x: canvas.width/2 + (Math.random()*30-15),
+                y: canvas.height + Math.random()*80,
+                vx: (Math.random()-0.5)*2,
+                vy: (Math.random()-0.5)*2,
+                size: 0.6
+            });
+        }
+    });
+}
+
+/* قلب */
+function drawHeart(x,y,size,rot){
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.rotate(rot*Math.PI/180);
+    ctx.scale(size,size);
+
+    ctx.beginPath();
+    for(let i=0;i<Math.PI*2;i+=0.1){
+        let px = 16 * Math.pow(Math.sin(i),3);
+        let py = -(13*Math.cos(i)-5*Math.cos(2*i)-2*Math.cos(3*i)-Math.cos(4*i));
+        ctx.lineTo(px,py);
+    }
+
+    ctx.closePath();
+    ctx.fillStyle="#ff4d7d";
+    ctx.shadowBlur=10;
+    ctx.shadowColor="#ff4d6d";
+    ctx.fill();
+
+    ctx.restore();
+}
+
+/* انفجار */
+function drawBurst(){
+    particles.forEach(p=>{
+        drawHeart(p.x,p.y,p.size,p.rot);
+
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += 0.3;
+
+        if(p.x <= 0 || p.x >= canvas.width) p.vx *= -1;
+        if(p.y <= 0 || p.y >= canvas.height) p.vy *= -1;
+    });
+}
+
+/* الاسم */
+function drawName(){
+    nameParticles.forEach(p=>{
+        drawHeart(p.x,p.y,p.size,0);
+
+        p.x += (p.tx - p.x)*0.05;
+        p.y += (p.ty - p.y)*0.05;
+    });
+}
+
+/* loop */
+function loop(){
+    requestAnimationFrame(loop);
+    if(!allowed) return;
+
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    if(zoom < 0.9) zoom += 0.002;
+
+    ctx.save();
+    ctx.translate(canvas.width/2,canvas.height/2-40);
+    ctx.scale(12*zoom,12*zoom);
+
+    ctx.beginPath();
+
+    let max = done ? Math.PI*2 : t;
+
+    for(let i=0;i<max;i+=0.02){
+        let p = heart(i);
+        if(i===0) ctx.moveTo(p.x,p.y);
+        else ctx.lineTo(p.x,p.y);
+    }
+
+    ctx.fillStyle="#cc0000";
+    ctx.shadowBlur=35;
+    ctx.shadowColor="red";
+    ctx.fill();
+
+    ctx.restore();
+
+    if(!done){
+        t += 0.02;
+        if(t >= Math.PI*2){
+            done = true;
+            showUI();
+        }
+    }
+
+    drawRain();
+    drawBurst();
+    drawName();
+}
+
+/* المطر */
+function drawRain(){
+    if(done){
+        if(Math.random()<0.25){
+            rain.push({
+                x:Math.random()*canvas.width,
+                y:-20,
+                speed:1+Math.random()*2,
+                text:Math.random()>0.5?"Dodo":"Toto",
+                alpha:1
+            });
+        }
+    }
+
+    rain.forEach((r,i)=>{
+        r.y += r.speed;
+        r.alpha -= 0.003;
+
+        ctx.fillStyle=`rgba(255,100,150,${r.alpha})`;
+        ctx.font="18px Poppins";
+        ctx.fillText(r.text,r.x,r.y);
+
+        if(r.y>canvas.height||r.alpha<=0) rain.splice(i,1);
+    });
+}
+
+/* UI */
+function showUI(){
+    document.getElementById("by").style.opacity=1;
+    setTimeout(()=>{
+        document.getElementById("content").style.opacity=1;
+    },1000);
+}
+
+/* باقي بدون تغيير */
+function yes1(){
+    document.getElementById("content").innerHTML=`
+        <h2>متأكدة؟ 😳</h2>
+        <div class="buttons">
+            <button class="yes" onclick="stepBirth()">Yes</button>
+            <button class="no" id="no2">No</button>
+        </div>
+    `;
+}
+
+function stepBirth(){
+    document.getElementById("content").innerHTML=`
+        <h2>شنو مواليد دودو؟ 🤔</h2>
+        <input id="birth" placeholder="YYYY/MM/DD">
+        <br><br>
+        <button class="yes" onclick="checkBirth()">تأكيد</button>
+    `;
+}
+
+function checkBirth(){
+    let val=document.getElementById("birth").value;
+
+    if(val==="2005/12/12"){
+        stepLove();
+    } else {
+        document.getElementById("content").innerHTML=`
+            <h2>غلط 💔</h2>
+            <button class="yes" onclick="stepBirth()">رجوع</button>
+        `;
+    }
+}
+
+function stepLove(){
+    document.getElementById("content").innerHTML=`
+        <h2>دودو يحبج؟ ❤️</h2>
+        <div class="buttons">
+            <button class="yes" onclick="finalLove()">Yes</button>
+            <button class="no" id="no3">No</button>
+        </div>
+    `;
+}
+
+function finalLove(){
+    document.getElementById("content").innerHTML=`
+        <h1 style="color:#ff4d4d;">احبج  توتو ❤️</h1>
+        <p>(سويت هذا الموقع خصيصا الج صح يمكن شوية تعبني بس تعبي راحة من اشوفج فرحانة اتمنى هالشي يفرحج ولو شوية يا احلى شي بحياتي , احب اكلج انو انتي حب حياتي وراح ابقى احبج مهما يصير كتكوتة) 💖</p>
+    `;
+
+    createBurst();
+    createName();
+}
+</script>
+
+</body>
+</html>
